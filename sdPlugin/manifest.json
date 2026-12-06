@@ -14,17 +14,17 @@
   "Software": { "MinimumVersion": "6.4" },
   "OS": [ { "Platform": "windows", "MinimumVersion": "10" } ],
   "Actions": [
-    { "UUID": "io.github.bullworks-at.teamscontrol.mute", "Name": "Mikro ein/aus", "Icon": "imgs/act_mute", "Tooltip": "Rot = Mikro an, grün = stumm",
+    { "UUID": "com.github.bullworks-at.teamscontrol.mute", "Name": "Mikro ein/aus", "Icon": "imgs/act_mute", "Tooltip": "Rot = Mikro an, grün = stumm",
       "DisableAutomaticStates": true, "States": [ { "Image": "imgs/mute_idle" } ] },
-    { "UUID": "io.github.bullworks-at.teamscontrol.camera", "Name": "Kamera ein/aus", "Icon": "imgs/act_camera", "Tooltip": "Rot = Kamera an, grün = aus",
+    { "UUID": "com.github.bullworks-at.teamscontrol.camera", "Name": "Kamera ein/aus", "Icon": "imgs/act_camera", "Tooltip": "Rot = Kamera an, grün = aus",
       "DisableAutomaticStates": true, "States": [ { "Image": "imgs/camera_idle" } ] },
-    { "UUID": "io.github.bullworks-at.teamscontrol.hand", "Name": "Hand heben/senken", "Icon": "imgs/act_hand", "States": [ { "Image": "imgs/hand" } ] },
-    { "UUID": "io.github.bullworks-at.teamscontrol.reaction", "Name": "Reaktion", "Icon": "imgs/act_reaction",
+    { "UUID": "com.github.bullworks-at.teamscontrol.hand", "Name": "Hand heben/senken", "Icon": "imgs/act_hand", "States": [ { "Image": "imgs/hand" } ] },
+    { "UUID": "com.github.bullworks-at.teamscontrol.reaction", "Name": "Reaktion", "Icon": "imgs/act_reaction",
       "Tooltip": "Im Meeting eine Reaktion senden; in der Chat-Eingabe optional ein Emoji einfügen", "States": [ { "Image": "imgs/reaction_like" } ] },
-    { "UUID": "io.github.bullworks-at.teamscontrol.emoji", "Name": "Emoji (Chat)", "Icon": "imgs/act_emoji",
+    { "UUID": "com.github.bullworks-at.teamscontrol.emoji", "Name": "Emoji (Chat)", "Icon": "imgs/act_emoji",
       "Tooltip": "Fügt ein Emoji in die Chat-Eingabe ein; nur sichtbar, solange der Cursor im Chat steht", "States": [ { "Image": "imgs/emoji_smile" } ] },
-    { "UUID": "io.github.bullworks-at.teamscontrol.leave", "Name": "Auflegen", "Icon": "imgs/act_leave", "States": [ { "Image": "imgs/leave", "Title": "Auflegen" } ] },
-    { "UUID": "io.github.bullworks-at.teamscontrol.focus", "Name": "Teams nach vorne", "Icon": "imgs/act_focus", "States": [ { "Image": "imgs/focus", "Title": "Teams\nnach vorne" } ] },
-    { "UUID": "io.github.bullworks-at.teamscontrol.answer", "Name": "Anruf annehmen", "Icon": "imgs/act_answer", "States": [ { "Image": "imgs/answer", "Title": "Abheben" } ] }
+    { "UUID": "com.github.bullworks-at.teamscontrol.leave", "Name": "Auflegen", "Icon": "imgs/act_leave", "States": [ { "Image": "imgs/leave", "Title": "Auflegen" } ] },
+    { "UUID": "com.github.bullworks-at.teamscontrol.focus", "Name": "Teams nach vorne", "Icon": "imgs/act_focus", "States": [ { "Image": "imgs/focus", "Title": "Teams\nnach vorne" } ] },
+    { "UUID": "com.github.bullworks-at.teamscontrol.answer", "Name": "Anruf annehmen", "Icon": "imgs/act_answer", "States": [ { "Image": "imgs/answer", "Title": "Abheben" } ] }
   ]
 }
