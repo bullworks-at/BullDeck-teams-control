@@ -31,7 +31,7 @@ public static class TeamsPlugin
     public static Func<string[], string?, bool> Focus = WindowFocus.Activate;
     public static Action<string> Launch = u => Process.Start(new ProcessStartInfo(u) { UseShellExecute = true });
 
-    const string P = "io.github.bullworks-at.teamscontrol.";
+    const string P = "com.github.bullworks-at.teamscontrol.";
     static readonly Dictionary<string, string> EmojiImages = new()
     {
         ["👍"] = "like", ["❤️"] = "love", ["❤"] = "love", ["😂"] = "joy", ["😊"] = "smile", ["😮"] = "wow",

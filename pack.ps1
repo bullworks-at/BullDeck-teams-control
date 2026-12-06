@@ -1,13 +1,18 @@
-# Baut Teams Control und verpackt es als .streamDeckPlugin (Windows, PowerShell)
+# Baut Teams Control und verpackt es als TeamsControl-<Version>.streamDeckPlugin (Windows, PowerShell)
 $ErrorActionPreference = 'Stop'
-$id  = 'io.github.bullworks-at.teamscontrol'
+$id  = 'com.github.bullworks-at.teamscontrol'
 $out = Join-Path $PSScriptRoot 'out'
+$dir = Join-Path $out "$id.sdPlugin"
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
-dotnet publish (Join-Path $PSScriptRoot 'TeamsControl.csproj') -c Release -o (Join-Path $out "$id.sdPlugin")
+dotnet publish (Join-Path $PSScriptRoot 'TeamsControl.csproj') -c Release -o $dir
 if ($LASTEXITCODE -ne 0) { throw 'dotnet publish fehlgeschlagen' }
-Get-ChildItem (Join-Path $out "$id.sdPlugin") -Filter *.pdb | Remove-Item
-if (-not (Test-Path (Join-Path $out "$id.sdPlugin/manifest.json"))) { throw 'manifest.json fehlt im Ergebnis' }
+Get-ChildItem $dir -Filter *.pdb | Remove-Item
+$manifest = Join-Path $dir 'manifest.json'
+if (-not (Test-Path $manifest)) { throw 'manifest.json fehlt im Ergebnis' }
+# Version aus dem Manifest, ohne die vierte Stelle (1.0.0.0 -> 1.0.0)
+$ver = ((Get-Content $manifest -Raw | ConvertFrom-Json).Version -split '\.')[0..2] -join '.'
 $zip = Join-Path $out "$id.zip"
-Compress-Archive -Path (Join-Path $out "$id.sdPlugin") -DestinationPath $zip
-Move-Item $zip (Join-Path $out "$id.streamDeckPlugin")
-Write-Host "Fertig: $(Join-Path $out "$id.streamDeckPlugin")"
+Compress-Archive -Path $dir -DestinationPath $zip
+$pkg = Join-Path $out "TeamsControl-$ver.streamDeckPlugin"
+Move-Item $zip $pkg
+Write-Host "Fertig: $pkg"

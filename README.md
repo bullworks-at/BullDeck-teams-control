@@ -37,17 +37,17 @@ The result is written to `teams-probe.log` next to the program.
 
 ## Install
 
-Download `io.github.bullworks-at.teamscontrol.streamDeckPlugin` from the [releases](https://github.com/bullworks-at/teams-control/releases) and drop it onto the BullDeck window (or double-click it with the Stream Deck app installed).
+Download `TeamsControl-<version>.streamDeckPlugin` from the [releases](https://github.com/bullworks-at/teams-control/releases) and drop it onto the BullDeck window (or double-click it with the Stream Deck app installed).
 
 Requirements: Windows 10/11, .NET 8 runtime or newer, the new Microsoft Teams.
 
 ## Build
 
 ```
-dotnet publish TeamsControl.csproj -c Release -o out/io.github.bullworks-at.teamscontrol.sdPlugin
+dotnet publish TeamsControl.csproj -c Release -o out/com.github.bullworks-at.teamscontrol.sdPlugin
 ```
 
-Zip the folder `out/io.github.bullworks-at.teamscontrol.sdPlugin` (the folder itself, not only its contents) and rename the zip to `io.github.bullworks-at.teamscontrol.streamDeckPlugin`. `pack.ps1` does both steps. Pushing a tag like `v1.0.0` builds the package on GitHub and attaches it to a release.
+Zip the folder `out/com.github.bullworks-at.teamscontrol.sdPlugin` (the folder itself, not only its contents) and rename the zip to `TeamsControl-<version>.streamDeckPlugin`. `pack.ps1` does both steps. Pushing a tag like `v1.0.0` builds the package on GitHub and attaches it to a release.
 
 ## License
 

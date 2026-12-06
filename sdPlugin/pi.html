@@ -45,10 +45,10 @@ const $ = id => document.getElementById(id);
 const save = () => ws.send(JSON.stringify({ event: "setSettings", context: ctx, payload: settings }));
 
 function show() {
-  const isReaction = action === "io.github.bullworks-at.teamscontrol.reaction" || action === "io.github.bullworks-at.teamscontrol.hand", isEmoji = action === "io.github.bullworks-at.teamscontrol.emoji";
-  $("fReaction").hidden = action !== "io.github.bullworks-at.teamscontrol.reaction";
+  const isReaction = action === "com.github.bullworks-at.teamscontrol.reaction" || action === "com.github.bullworks-at.teamscontrol.hand", isEmoji = action === "com.github.bullworks-at.teamscontrol.emoji";
+  $("fReaction").hidden = action !== "com.github.bullworks-at.teamscontrol.reaction";
   $("fEmoji").hidden = !(isReaction || isEmoji);
-  $("fVis").hidden = ["io.github.bullworks-at.teamscontrol.focus", "io.github.bullworks-at.teamscontrol.answer"].includes(action);
+  $("fVis").hidden = ["com.github.bullworks-at.teamscontrol.focus", "com.github.bullworks-at.teamscontrol.answer"].includes(action);
   $("emojiLabel").textContent = isReaction ? "Stattdessen in der Chat-Eingabe einfügen (optional)" : "Emoji für die Chat-Eingabe";
   $("emojiHelp").textContent = isReaction ? "Leer lassen: Taste ist in der Chat-Eingabe ausgeblendet." : "Die Taste ist nur sichtbar, solange der Cursor in einem Teams-Chat steht.";
   $("reaction").value = settings.reaction || "like";
