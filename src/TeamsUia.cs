@@ -15,8 +15,7 @@ namespace TeamsControl;
 ///    Klappt das nicht, wird UI Automation „Invoke“ benutzt (das aktiviert das Teams-Fenster).
 /// Muss auf einem MTA-Thread benutzt werden (TeamsClient sorgt dafür).
 /// </summary>
-[System.Runtime.Versioning.SupportedOSPlatform("windows")]
-public sealed class TeamsUia : TeamsClient.IBackend
+public sealed class TeamsUia
 {
     delegate bool EnumProc(IntPtr h, IntPtr l);
     [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc cb, IntPtr l);

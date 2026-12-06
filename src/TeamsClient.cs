@@ -15,20 +15,6 @@ public enum TeamsStatus { NotRunning, Running, InMeeting }
 /// </summary>
 public sealed class TeamsClient : IDisposable
 {
-    /// <summary>Zugriff auf die Teams-Oberfläche – unter Windows TeamsUia, in Tests ein Ersatz.</summary>
-    public interface IBackend
-    {
-        bool TeamsRunning();
-        string? ReadName(string automationId);
-        bool Press(string automationId);
-        bool PressMenuItem(string menuId, string itemId);
-        /// <summary>Teams vorne und Cursor im Chat-Eingabefeld?</summary>
-        bool ChatFocused();
-    }
-
-    public static Func<IBackend> CreateBackend = () =>
-        OperatingSystem.IsWindows() ? new TeamsUia() : throw new PlatformNotSupportedException("Teams-Steuerung gibt es nur unter Windows");
-
     // Kennungen und Muster nach danswett/streamdeck-teams-control (MIT), deutsch + englisch.
     const string Mic = "microphone-button", Video = "video-button", ReactMenu = "reaction-menu-button";
     static readonly Regex Muted = new(@"stummschaltung\b.*\baufheben|mikrofon\s+(wieder\s+)?(aktivieren|einschalten)|^\s*unmute\b", RegexOptions.IgnoreCase);
@@ -46,7 +32,7 @@ public sealed class TeamsClient : IDisposable
     readonly BlockingCollection<Action> _queue = new();
     readonly CancellationTokenSource _stop = new();
     Thread? _thread;
-    IBackend? _backend;
+    TeamsUia? _backend;         // Zugriff auf die Teams-Oberfläche
     long _holdUntil;            // Menü offen → Leiste kurz unsichtbar, Zustand halten
     long _nextPoll, _nextChat;
     string? _lastLog;
@@ -64,13 +50,13 @@ public sealed class TeamsClient : IDisposable
     {
         // UI Automation verlangt einen MTA-Thread; alle Zugriffe laufen hier nacheinander.
         _thread = new Thread(Loop) { IsBackground = true, Name = "teams-uia" };
-        if (OperatingSystem.IsWindows()) _thread.SetApartmentState(ApartmentState.MTA);
+        _thread.SetApartmentState(ApartmentState.MTA);
         _thread.Start();
     }
 
     void Loop()
     {
-        try { _backend = CreateBackend(); }
+        try { _backend = new TeamsUia(); }
         catch (Exception e) { Log.Error("Teams-Steuerung nicht verfügbar: " + e.Message); return; }
         while (!_stop.IsCancellationRequested)
         {
@@ -89,7 +75,7 @@ public sealed class TeamsClient : IDisposable
     /// <summary>Chat-Fokus prüfen – häufig (0,4 s), damit die Emojis gleich nach dem Klick erscheinen.</summary>
     public void PollChat()
     {
-        var b = _backend ??= CreateBackend();
+        var b = _backend ??= new TeamsUia();
         bool chat = false;
         try { chat = b.ChatFocused(); } catch (Exception e) { Log.Debug("Chat-Abfrage: " + e.Message); }
         _nextChat = Environment.TickCount64 + 400;
@@ -102,7 +88,7 @@ public sealed class TeamsClient : IDisposable
     /// <summary>Zustand aus der Teams-Oberfläche lesen (öffentlich für Tests).</summary>
     public void PollNow()
     {
-        var b = _backend ??= CreateBackend();
+        var b = _backend ??= new TeamsUia();
         try
         {
             var running = b.TeamsRunning();
