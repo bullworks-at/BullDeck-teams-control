@@ -4,6 +4,9 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json.Nodes;
 
+// Das Plugin steuert Teams über Windows-APIs und läuft nur unter Windows.
+[assembly: System.Runtime.Versioning.SupportedOSPlatform("windows")]
+
 namespace TeamsControl;
 
 /// <summary>
@@ -25,11 +28,6 @@ public static class TeamsPlugin
     static string _dir = AppContext.BaseDirectory;
     static readonly Dictionary<string, string> ImageCache = new();
 
-    // Für Tests austauschbar (unter Linux gibt es kein SendInput)
-    public static Action<string> Combo = Input.Combo;
-    public static Action<string> TypeText = Input.Type;
-    public static Func<string[], string?, bool> Focus = WindowFocus.Activate;
-    public static Action<string> Launch = u => Process.Start(new ProcessStartInfo(u) { UseShellExecute = true });
 
     const string P = "com.github.bullworks-at.teamscontrol.";
     static readonly Dictionary<string, string> EmojiImages = new()
@@ -41,8 +39,7 @@ public static class TeamsPlugin
 
     public static int Main(string[] args)
     {
-        if (OperatingSystem.IsWindows()) { try { SetProcessDpiAwarenessContext(new IntPtr(-4)); } catch (EntryPointNotFoundException) { } }
-        if (Environment.GetEnvironmentVariable("TEAMSCONTROL_FAKE") is { Length: > 0 } fake) FakeTeams.Install(fake);
+        try { SetProcessDpiAwarenessContext(new IntPtr(-4)); } catch (EntryPointNotFoundException) { }
         if (args.Length > 0 && args[0] == "probe") return Probe(args.Contains("--menu"));
 
         string Arg(string n) { int i = Array.IndexOf(args, n); return i >= 0 && i + 1 < args.Length ? args[i + 1] : throw new ArgumentException($"{n} fehlt"); }
@@ -174,7 +171,7 @@ public static class TeamsPlugin
         if (!Visible(action, s)) return;                       // ausgeblendet → keine Funktion
         async Task TeamsOr(string cmd, string? fallback, JsonObject? prm = null)
         {
-            if (!await _teams.Send(cmd, prm) && fallback != null) Combo(fallback);
+            if (!await _teams.Send(cmd, prm) && fallback != null) Input.Combo(fallback);
         }
         try
         {
@@ -183,25 +180,25 @@ public static class TeamsPlugin
                 case P + "mute": await TeamsOr("toggle-mute", "ctrl+shift+m"); break;
                 case P + "camera": await TeamsOr("toggle-video", "ctrl+shift+o"); break;
                 case P + "hand":
-                    if (_teams.ChatActive && S(s, "emoji") is { } he) TypeText(he);
+                    if (_teams.ChatActive && S(s, "emoji") is { } he) Input.Type(he);
                     else await TeamsOr("toggle-hand", "ctrl+shift+k");
                     break;
                 case P + "leave": await TeamsOr("leave-call", "ctrl+shift+h"); break;
                 case P + "reaction":
-                    if (_teams.ChatActive && S(s, "emoji") is { } e) TypeText(e);
+                    if (_teams.ChatActive && S(s, "emoji") is { } e) Input.Type(e);
                     else await TeamsOr("send-reaction", null, new JsonObject { ["type"] = S(s, "reaction") ?? "like" });
                     break;
                 case P + "emoji":
-                    if (_teams.ChatActive) TypeText(S(s, "emoji") ?? "🙂");
+                    if (_teams.ChatActive) Input.Type(S(s, "emoji") ?? "🙂");
                     break;
                 case P + "focus":
-                    if (!Focus(["ms-teams", "Teams"], null)) Launch("msteams:");
+                    if (!WindowFocus.Activate(["ms-teams", "Teams"], null)) Process.Start(new ProcessStartInfo("msteams:") { UseShellExecute = true });
                     break;
                 case P + "answer":
                     // Teams kann Anrufe nur per Tastenkürzel annehmen – dafür muss es vorne sein
-                    Focus(["ms-teams", "Teams"], null);
+                    WindowFocus.Activate(["ms-teams", "Teams"], null);
                     await Task.Delay(300);
-                    Combo("ctrl+shift+s");
+                    Input.Combo("ctrl+shift+s");
                     break;
             }
         }
@@ -217,7 +214,6 @@ public static class TeamsPlugin
         {
             try
             {
-                if (!OperatingSystem.IsWindows()) { text = "Nur unter Windows."; return; }
                 var uia = new TeamsUia();
                 text = $"Teams Control probe {DateTime.Now:yyyy-MM-dd HH:mm:ss}\n" +
                        uia.Probe(["microphone-button", "video-button", "reaction-menu-button", "hangup-button"]);
@@ -231,38 +227,12 @@ public static class TeamsPlugin
             }
             catch (Exception e) { text = "Fehler: " + e; }
         });
-        if (OperatingSystem.IsWindows()) t.SetApartmentState(ApartmentState.MTA);
+        t.SetApartmentState(ApartmentState.MTA);
         t.Start(); t.Join();
         Console.WriteLine(text);
         var log = Path.Combine(_dir, "teams-probe.log");
         File.WriteAllText(log, text);
         Console.WriteLine($"Gespeichert: {log}");
         return 0;
-    }
-}
-
-/// <summary>Simuliertes Teams für Tests: Zustand aus einer JSON-Datei, Aktionen werden protokolliert.</summary>
-static class FakeTeams
-{
-    sealed class Backend(string file) : TeamsClient.IBackend
-    {
-        JsonObject Read() { try { return JsonNode.Parse(File.ReadAllText(file))!.AsObject(); } catch (Exception) { return new JsonObject(); } }
-        public bool TeamsRunning() => Read()["running"]?.GetValue<bool>() == true;
-        public string? ReadName(string id) => (string?)Read()["names"]?[id];
-        public bool ChatFocused() => Read()["chat"]?.GetValue<bool>() == true;
-        public bool Press(string id) { if (ReadName(id) == null) return false; Log(id); return true; }
-        public bool PressMenuItem(string m, string i) { if (ReadName("microphone-button") == null) return false; Log(m + ">" + i); return true; }
-        readonly object _l = new();
-        public void Log(string s) { lock (_l) File.AppendAllText(file + ".log", s + "\n"); }
-    }
-
-    public static void Install(string file)
-    {
-        var b = new Backend(file);
-        TeamsClient.CreateBackend = () => b;
-        TeamsPlugin.Combo = c => b.Log("combo:" + c);
-        TeamsPlugin.TypeText = t => b.Log("text:" + t);
-        TeamsPlugin.Focus = (_, _) => { b.Log("focus"); return true; };
-        TeamsPlugin.Launch = u => b.Log("launch:" + u);
     }
 }
