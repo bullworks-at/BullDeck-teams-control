@@ -1,0 +1,56 @@
+# Teams Control
+
+*[Deutsche Version](README.md)*
+
+A plugin in the **Stream Deck plugin format** that controls the new Microsoft Teams on Windows: microphone, camera, raise hand, reactions, chat emojis, leave, answer and bring Teams to the front. It works while Teams is in the background.
+
+Developed for [BullDeck](https://github.com/bullworks-at/bulldeck). Because it uses the standard Stream Deck plugin protocol, it should also run in OpenDeck and the Elgato Stream Deck app, but so far it has only been tested with BullDeck.
+
+> Teams Control is not affiliated with, endorsed or sponsored by Microsoft. "Microsoft Teams" is a trademark of Microsoft Corporation.
+
+## Actions
+
+| Action | Behaviour |
+|---|---|
+| Microphone on/off | Red = microphone on, green = muted, shown with the Teams status icon |
+| Camera on/off | Red = camera on, green = off |
+| Raise/lower hand | Optional: inserts an emoji instead while the cursor is in a Teams chat |
+| Reaction | Like, love, applause, laugh or wow in a meeting; optional emoji for the chat input |
+| Emoji (chat) | Inserts an emoji into the chat input; only visible while the cursor is in a chat |
+| Leave | Hangs up |
+| Bring Teams to front | |
+| Answer call | Brings Teams to the front and presses the answer shortcut |
+
+By default the meeting keys are only shown during a meeting or call, or while the cursor is in a Teams chat; otherwise they stay black and do nothing. Each key's settings page can switch this to *always*.
+
+The action names and settings pages are currently in German.
+
+## How it works
+
+Microsoft retired the local Teams third-party API on 30 June 2026 (MC1266901). Teams Control therefore uses **Windows UI Automation**: it finds the buttons of the meeting toolbar, clicks them without stealing the focus and reads their state from the button names (German and English Teams). Without a meeting toolbar it falls back to the Teams keyboard shortcuts.
+
+A Teams update can rename buttons. To check what the plugin sees, run this during a meeting:
+
+```
+TeamsControl.exe probe --menu
+```
+
+The result is written to `teams-probe.log` next to the program.
+
+## Install
+
+Download `TeamsControl-<version>.streamDeckPlugin` from the [releases](https://github.com/bullworks-at/teams-control/releases) and drop it onto the BullDeck window (or double-click it with the Stream Deck app installed).
+
+Requirements: Windows 10/11, .NET 10 runtime or newer (`winget install Microsoft.DotNet.Runtime.10`), the new Microsoft Teams.
+
+## Build
+
+```
+dotnet publish TeamsControl.csproj -c Release -o out/com.github.bullworks-at.teamscontrol.sdPlugin
+```
+
+Zip the folder `out/com.github.bullworks-at.teamscontrol.sdPlugin` (the folder itself, not only its contents) and rename the zip to `TeamsControl-<version>.streamDeckPlugin`. `pack.ps1` does both steps. Publishing a release on GitHub builds the package and attaches it to the release.
+
+## License
+
+[MIT](LICENSE), © 2026 bullworks-at. Third-party parts – Microsoft Fluent Emoji, Fluent UI System Icons, and the approach of [danswett/streamdeck-teams-control](https://github.com/danswett/streamdeck-teams-control) – are listed with their licenses in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

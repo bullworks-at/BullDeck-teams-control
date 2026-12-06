@@ -1,54 +1,54 @@
 # Teams Control
 
-A plugin in the **Stream Deck plugin format** that controls the new Microsoft Teams on Windows: microphone, camera, raise hand, reactions, chat emojis, leave, answer and bring Teams to the front. It works while Teams is in the background.
+*[English version](README.en.md)*
 
-Developed for [BullDeck](https://github.com/bullworks-at/bulldeck). Because it uses the standard Stream Deck plugin protocol, it should also run in OpenDeck and the Elgato Stream Deck app, but so far it has only been tested with BullDeck.
+Ein Plugin im **Stream-Deck-Plugin-Format**, das das neue Microsoft Teams unter Windows steuert: Mikrofon, Kamera, Hand heben, Reaktionen, Chat-Emojis, Auflegen, Abheben und Teams nach vorne holen. Es funktioniert auch, während Teams im Hintergrund ist.
 
-> Teams Control is not affiliated with, endorsed or sponsored by Microsoft. "Microsoft Teams" is a trademark of Microsoft Corporation.
+Entwickelt für [BullDeck](https://github.com/bullworks-at/bulldeck). Da es das übliche Stream-Deck-Plugin-Protokoll verwendet, sollte es auch in OpenDeck und der Stream-Deck-App von Elgato laufen; getestet ist es bisher nur mit BullDeck.
 
-## Actions
+> Teams Control steht in keiner Verbindung zu Microsoft und wird von Microsoft weder unterstützt noch gesponsert. „Microsoft Teams“ ist eine Marke der Microsoft Corporation.
 
-| Action | Behaviour |
+## Aktionen
+
+| Aktion | Verhalten |
 |---|---|
-| Microphone on/off | Red = microphone on, green = muted, shown with the Teams status icon |
-| Camera on/off | Red = camera on, green = off |
-| Raise/lower hand | Optional: inserts an emoji instead while the cursor is in a Teams chat |
-| Reaction | Like, love, applause, laugh or wow in a meeting; optional emoji for the chat input |
-| Emoji (chat) | Inserts an emoji into the chat input; only visible while the cursor is in a chat |
-| Leave | Hangs up |
-| Bring Teams to front | |
-| Answer call | Brings Teams to the front and presses the answer shortcut |
+| Mikrofon ein/aus | Rot = Mikrofon an, Grün = stumm, mit dem Status-Symbol von Teams |
+| Kamera ein/aus | Rot = Kamera an, Grün = aus |
+| Hand heben/senken | Optional: fügt stattdessen ein Emoji ein, solange der Cursor in einem Teams-Chat steht |
+| Reaktion | Gefällt mir, Herz, Applaus, Lachen oder Wow im Meeting; optional ein Emoji für die Chat-Eingabe |
+| Emoji (Chat) | Fügt ein Emoji in die Chat-Eingabe ein; nur sichtbar, solange der Cursor in einem Chat steht |
+| Auflegen | Beendet das Gespräch |
+| Teams nach vorne | |
+| Anruf annehmen | Holt Teams nach vorne und drückt die Tastenkombination zum Abheben |
 
-By default the meeting keys are only shown during a meeting or call, or while the cursor is in a Teams chat; otherwise they stay black and do nothing. Each key's settings page can switch this to *always*.
+Standardmäßig werden die Meeting-Tasten nur während eines Meetings oder Anrufs angezeigt oder solange der Cursor in einem Teams-Chat steht; sonst bleiben sie schwarz und tun nichts. In den Einstellungen jeder Taste lässt sich das auf *immer* umstellen.
 
-The action names and settings pages are currently in German.
+## Funktionsweise
 
-## How it works
+Microsoft hat die lokale Drittanbieter-Schnittstelle von Teams am 30. Juni 2026 abgeschaltet (MC1266901). Teams Control verwendet deshalb **Windows UI Automation**: Es findet die Schaltflächen der Meeting-Leiste, klickt sie an, ohne den Fokus zu stehlen, und liest ihren Zustand aus den Namen der Schaltflächen (deutsches und englisches Teams). Ohne Meeting-Leiste weicht es auf die Tastenkombinationen von Teams aus.
 
-Microsoft retired the local Teams third-party API on 30 June 2026 (MC1266901). Teams Control therefore uses **Windows UI Automation**: it finds the buttons of the meeting toolbar, clicks them without stealing the focus and reads their state from the button names (German and English Teams). Without a meeting toolbar it falls back to the Teams keyboard shortcuts.
-
-A Teams update can rename buttons. To check what the plugin sees, run this during a meeting:
+Ein Teams-Update kann Schaltflächen umbenennen. Um zu prüfen, was das Plugin sieht, während eines Meetings Folgendes ausführen:
 
 ```
 TeamsControl.exe probe --menu
 ```
 
-The result is written to `teams-probe.log` next to the program.
+Das Ergebnis steht in `teams-probe.log` neben dem Programm.
 
-## Install
+## Installieren
 
-Download `TeamsControl-<version>.streamDeckPlugin` from the [releases](https://github.com/bullworks-at/teams-control/releases) and drop it onto the BullDeck window (or double-click it with the Stream Deck app installed).
+`TeamsControl-<version>.streamDeckPlugin` unter [Releases](https://github.com/bullworks-at/teams-control/releases) herunterladen und ins BullDeck-Fenster ziehen (oder bei installierter Stream-Deck-App doppelklicken).
 
-Requirements: Windows 10/11, .NET 10 runtime or newer (`winget install Microsoft.DotNet.Runtime.10`), the new Microsoft Teams.
+Voraussetzungen: Windows 10/11, .NET 10 Runtime oder neuer (`winget install Microsoft.DotNet.Runtime.10`), das neue Microsoft Teams.
 
-## Build
+## Bauen
 
 ```
 dotnet publish TeamsControl.csproj -c Release -o out/com.github.bullworks-at.teamscontrol.sdPlugin
 ```
 
-Zip the folder `out/com.github.bullworks-at.teamscontrol.sdPlugin` (the folder itself, not only its contents) and rename the zip to `TeamsControl-<version>.streamDeckPlugin`. `pack.ps1` does both steps. Publishing a release on GitHub builds the package and attaches it to the release.
+Den Ordner `out/com.github.bullworks-at.teamscontrol.sdPlugin` zippen (den Ordner selbst, nicht nur seinen Inhalt) und die ZIP-Datei in `TeamsControl-<version>.streamDeckPlugin` umbenennen. `pack.ps1` erledigt beide Schritte. Wird auf GitHub ein Release veröffentlicht, baut GitHub das Paket und hängt es an den Release an.
 
-## License
+## Lizenz
 
-[MIT](LICENSE), © 2026 bullworks-at. Third-party parts – Microsoft Fluent Emoji, Fluent UI System Icons, and the approach of [danswett/streamdeck-teams-control](https://github.com/danswett/streamdeck-teams-control) – are listed with their licenses in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+[MIT](LICENSE), © 2026 bullworks-at. Teile von Dritten – Microsoft Fluent Emoji, Fluent UI System Icons und der Ansatz von [danswett/streamdeck-teams-control](https://github.com/danswett/streamdeck-teams-control) – sind mit ihren Lizenzen in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) aufgeführt.
