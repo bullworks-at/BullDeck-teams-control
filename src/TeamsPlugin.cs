@@ -35,6 +35,7 @@ public static class TeamsPlugin
         ["👍"] = "like", ["❤️"] = "love", ["❤"] = "love", ["😂"] = "joy", ["😊"] = "smile", ["😮"] = "wow",
         ["😢"] = "cry", ["🙏"] = "pray", ["🎉"] = "party", ["😆"] = "laugh", ["👏"] = "applause",
     };
+    static readonly Dictionary<string, string?> EmojiImageCache = new();
     static readonly HashSet<string> Reactions = ["like", "love", "applause", "laugh", "wow"];
 
     public static int Main(string[] args)
@@ -131,20 +132,35 @@ public static class TeamsPlugin
     {
         if (!Visible(action, s)) return ("blank", "");
         bool chat = _teams.ChatActive;
-        string EmojiImg(string? e) => e != null && EmojiImages.TryGetValue(e, out var n) ? "emoji_" + n : "focus";
+        // Mit Bild: nur das Bild; ohne Bild: das Emoji als Text auf neutralem Hintergrund
+        (string, string?) EmojiLook(string e) => EmojiImage(e) is { } img ? (img, "") : ("focus", e);
         return action switch
         {
             P + "mute" => (_teams.IsMuted switch { true => "mute_off", false when _teams.InMeeting => "mute_on", _ => "mute_idle" }, ""),
             P + "camera" => (_teams.IsVideoOn switch { true => "camera_on", false when _teams.InMeeting => "camera_off", _ => "camera_idle" }, ""),
-            P + "reaction" or P + "hand" when chat && S(s, "emoji") is { } e => (EmojiImg(e), EmojiImages.ContainsKey(e) ? "" : e),
+            P + "reaction" or P + "hand" when chat && S(s, "emoji") is { } e => EmojiLook(e),
             P + "hand" => ("hand", "Hand"),
             P + "reaction" => ("reaction_" + (Reactions.Contains(S(s, "reaction") ?? "") ? S(s, "reaction") : "like"), ""),
-            P + "emoji" => (EmojiImg(S(s, "emoji") ?? "🙂"), EmojiImages.ContainsKey(S(s, "emoji") ?? "🙂") ? "" : S(s, "emoji") ?? "🙂"),
+            P + "emoji" => EmojiLook(S(s, "emoji") ?? "🙂"),
             P + "leave" => ("leave", "Auflegen"),
             P + "focus" => ("focus", "Teams\nnach vorne"),
             P + "answer" => ("answer", "Abheben"),
             _ => ("blank", ""),
         };
+    }
+
+    /// <summary>
+    /// Bild zu einem Emoji: die benannten Bilder oben oder imgs/emoji_&lt;Codepoints&gt;.png
+    /// (z. B. 😀 → emoji_1f600, 😶‍🌫️ → emoji_1f636-200d-1f32b). null, wenn es kein Bild gibt.
+    /// </summary>
+    static string? EmojiImage(string e)
+    {
+        if (EmojiImages.TryGetValue(e, out var known)) return "emoji_" + known;
+        if (EmojiImageCache.TryGetValue(e, out var cached)) return cached;
+        var codepoints = e.EnumerateRunes().Where(r => r.Value != 0xFE0F).Select(r => r.Value.ToString("x"));
+        var name = "emoji_" + string.Join("-", codepoints);
+        string? result = File.Exists(Path.Combine(_dir, "imgs", name + ".png")) ? name : null;
+        return EmojiImageCache[e] = result;
     }
 
     static string DataUrl(string name)
