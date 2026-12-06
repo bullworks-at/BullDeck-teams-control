@@ -39,7 +39,7 @@ The result is written to `teams-probe.log` next to the program.
 
 Download `TeamsControl-<version>.streamDeckPlugin` from the [releases](https://github.com/bullworks-at/teams-control/releases) and drop it onto the BullDeck window (or double-click it with the Stream Deck app installed).
 
-Requirements: Windows 10/11, .NET 8 runtime or newer, the new Microsoft Teams.
+Requirements: Windows 10/11, .NET 10 runtime or newer (`winget install Microsoft.DotNet.Runtime.10`), the new Microsoft Teams.
 
 ## Build
 
