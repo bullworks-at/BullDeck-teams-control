@@ -16,7 +16,7 @@ Developed for [BullDeck](https://github.com/bullworks-at/bulldeck). Because it u
 | Camera on/off | Red = camera on, green = off |
 | Raise/lower hand | Optional: inserts an emoji instead while the cursor is in a Teams chat |
 | Reaction | Like, love, applause, laugh or wow in a meeting; optional emoji for the chat input |
-| Emoji (chat) | Inserts an emoji into the chat input; only visible while the cursor is in a chat |
+| Emoji (chat) | Inserts an emoji into the chat input: pick from all smileys or type your own; only visible while the cursor is in a chat |
 | Leave | Hangs up |
 | Bring Teams to front | |
 | Answer call | Brings Teams to the front and presses the answer shortcut |
@@ -39,7 +39,7 @@ The result is written to `teams-probe.log` next to the program.
 
 ## Install
 
-Download `TeamsControl-<version>.streamDeckPlugin` from the [releases](https://github.com/bullworks-at/teams-control/releases) and drop it onto the BullDeck window (or double-click it with the Stream Deck app installed).
+Download `TeamsControl-<version>.streamDeckPlugin` from the [releases](https://github.com/bullworks-at/BullDeck-teams-control/releases) and drop it onto the BullDeck window (or double-click it with the Stream Deck app installed).
 
 Requirements: Windows 10/11, .NET 10 runtime or newer (`winget install Microsoft.DotNet.Runtime.10`), the new Microsoft Teams.
 

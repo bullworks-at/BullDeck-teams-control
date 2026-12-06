@@ -8,9 +8,10 @@
   label { display: block; margin-bottom: 4px; color: #C8C8C8; }
   select, input { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #4A4A4A; border-radius: 5px; background: #3D3D3D; color: #F0F0F0; font: inherit; }
   .help { color: #9A9A9A; font-size: 12px; margin-top: 4px; }
-  .emojis { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-  .emojis button { font-size: 18px; width: 34px; height: 34px; border: 1px solid #4A4A4A; border-radius: 5px; background: #3D3D3D; cursor: pointer; }
+  .emojis { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .emojis button { font-size: 36px; line-height: 1; padding: 0; width: 68px; height: 68px; border: 1px solid #4A4A4A; border-radius: 5px; background: #3D3D3D; cursor: pointer; }
   .emojis button:hover { border-color: #888; }
+  .emojis.all { max-height: 380px; overflow-y: auto; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -28,7 +29,7 @@
 <div class="f" id="fEmoji" hidden>
   <label for="emoji" id="emojiLabel">Emoji für die Chat-Eingabe</label>
   <input id="emoji" maxlength="16" placeholder="z. B. 👍">
-  <div class="emojis" id="picker"></div>
+  <div class="emojis all" id="picker"></div>
   <div class="help" id="emojiHelp"></div>
 </div>
 <div class="f" id="fVis" hidden>
@@ -56,8 +57,21 @@ function show() {
   $("visibility").value = settings.visibility || "auto";
 }
 
-for (const e of ["👍", "❤️", "😂", "😊", "😮", "😢", "🙏", "🎉", "😆", "👏"])
-  $("picker").append(Object.assign(document.createElement("button"), { textContent: e, type: "button", onclick: () => { $("emoji").value = e; settings.emoji = e; save(); } }));
+// Auswahl: zuerst Handzeichen, dann alle Smileys (Unicode-Gruppe „Smileys & Emotion“, Gesichter).
+// Einzelne Einträge, weil manche Smileys aus mehreren Zeichen bestehen (z. B. 😶‍🌫️).
+const SMILEYS = [
+  "👍", "👎", "👏", "👌",
+  "😀", "😃", "😄", "😁", "😆", "😅", "🤣", "😂", "🙂", "🙃", "🫠", "😉", "😊", "😇", "🥰", "😍",
+  "🤩", "😘", "😗", "☺️", "😚", "😙", "🥲", "😋", "😛", "😜", "🤪", "😝", "🤑", "🤗", "🤭", "🫢",
+  "🫣", "🤫", "🤔", "🫡", "🤐", "🤨", "😐", "😑", "😶", "🫥", "😶‍🌫️", "😏", "😒", "🙄", "😬", "😮‍💨",
+  "🤥", "🫨", "🙂‍↔️", "🙂‍↕️", "😌", "😔", "😪", "🤤", "😴", "😷", "🤒", "🤕", "🤢", "🤮", "🤧", "🥵",
+  "🥶", "🥴", "😵", "😵‍💫", "🤯", "🤠", "🥳", "🥸", "😎", "🤓", "🧐", "😕", "🫤", "😟", "🙁", "☹️",
+  "😮", "😯", "😲", "😳", "🥺", "🥹", "😦", "😧", "😨", "😰", "😥", "😢", "😭", "😱", "😖", "😣",
+  "😞", "😓", "😩", "😫", "🥱", "😤", "😡", "😠", "🤬", "😈", "👿", "💀", "☠️", "💩", "🤡", "👹",
+  "👺", "👻", "👽", "👾", "🤖",
+];
+for (const e of SMILEYS)
+  $("picker").append(Object.assign(document.createElement("button"), { textContent: e, title: e, type: "button", onclick: () => { $("emoji").value = e; settings.emoji = e; save(); } }));
 $("reaction").onchange = e => { settings.reaction = e.target.value; save(); };
 $("emoji").oninput = e => { settings.emoji = e.target.value.trim(); save(); };
 $("visibility").onchange = e => { settings.visibility = e.target.value; save(); };

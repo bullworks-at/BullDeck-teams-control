@@ -12,7 +12,7 @@ rem   3. Speichern (commit) und Hochladen (push)
 rem
 rem  Wo die Versionsnummer steht, erkennt die Datei selbst:
 rem   bulldeck       Directory.Build.props
-rem   teams-control  TeamsControl.csproj und sdPlugin\manifest.json
+rem   BullDeck-teams-control  TeamsControl.csproj und sdPlugin\manifest.json
 rem   BullDrive      app\build.gradle.kts (versionName, versionCode +1)
 rem ---------------------------------------------------------------
 cd /d "%~dp0"
