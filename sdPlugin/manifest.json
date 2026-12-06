@@ -23,8 +23,8 @@
       "Tooltip": "Im Meeting eine Reaktion senden; in der Chat-Eingabe optional ein Emoji einfügen", "States": [ { "Image": "imgs/reaction_like" } ] },
     { "UUID": "com.github.bullworks-at.teamscontrol.emoji", "Name": "Emoji (Chat)", "Icon": "imgs/act_emoji",
       "Tooltip": "Fügt ein Emoji in die Chat-Eingabe ein; nur sichtbar, solange der Cursor im Chat steht", "States": [ { "Image": "imgs/emoji_smile" } ] },
-    { "UUID": "com.github.bullworks-at.teamscontrol.leave", "Name": "Auflegen", "Icon": "imgs/act_leave", "States": [ { "Image": "imgs/leave", "Title": "Auflegen" } ] },
-    { "UUID": "com.github.bullworks-at.teamscontrol.focus", "Name": "Teams nach vorne", "Icon": "imgs/act_focus", "States": [ { "Image": "imgs/focus", "Title": "Teams\nnach vorne" } ] },
-    { "UUID": "com.github.bullworks-at.teamscontrol.answer", "Name": "Anruf annehmen", "Icon": "imgs/act_answer", "States": [ { "Image": "imgs/answer", "Title": "Abheben" } ] }
+    { "UUID": "com.github.bullworks-at.teamscontrol.leave", "Name": "Auflegen", "Icon": "imgs/act_leave", "States": [ { "Image": "imgs/leave", "Title": "Auflegen", "TitleAlignment": "middle" } ] },
+    { "UUID": "com.github.bullworks-at.teamscontrol.focus", "Name": "Teams nach vorne", "Icon": "imgs/act_focus", "States": [ { "Image": "imgs/focus", "Title": "Teams\nnach vorne", "TitleAlignment": "middle" } ] },
+    { "UUID": "com.github.bullworks-at.teamscontrol.answer", "Name": "Anruf annehmen", "Icon": "imgs/act_answer", "States": [ { "Image": "imgs/answer", "Title": "Abheben", "TitleAlignment": "middle" } ] }
   ]
 }
