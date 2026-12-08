@@ -16,6 +16,12 @@
     <SelfContained>false</SelfContained>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Tests sind ein eigenes Projekt -->
+    <Compile Remove="tests\**" />
+    <None Remove="tests\**" />
+    <InternalsVisibleTo Include="TeamsControl.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- Plugin-Ordner: Manifest, Einstellungsseite, Bilder -->
     <!-- ExcludeFromSingleFile: manifest.json, Bilder usw. muessen als Dateien neben der .exe liegen -->
     <None Include="sdPlugin\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" Link="%(RecursiveDir)%(Filename)%(Extension)" />

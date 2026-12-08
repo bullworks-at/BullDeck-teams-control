@@ -41,11 +41,14 @@ Das Ergebnis steht in `teams-probe.log` neben dem Programm.
 
 Voraussetzungen: Windows 10/11, .NET 10 Runtime oder neuer (`winget install Microsoft.DotNet.Runtime.10`), das neue Microsoft Teams.
 
-## Bauen
+## Bauen und testen
 
 ```
 dotnet publish TeamsControl.csproj -c Release -o out/com.github.bullworks-at.teamscontrol.sdPlugin
+dotnet test tests/TeamsControl.Tests/TeamsControl.Tests.csproj
 ```
+
+`test.bat` führt die Tests aus. Sie prüfen, wie die Beschriftungen der Teams-Knöpfe (deutsch und englisch) erkannt werden, wie die Tasten je nach Teams-Zustand aussehen und wann sie sichtbar sind, sowie die Emoji-Bilder und die Ersatz-Tastenkürzel. Bevor das Paket gebaut wird, laufen die Tests auch auf GitHub.
 
 Den Ordner `out/com.github.bullworks-at.teamscontrol.sdPlugin` zippen (den Ordner selbst, nicht nur seinen Inhalt) und die ZIP-Datei in `TeamsControl-<version>.streamDeckPlugin` umbenennen. `pack.ps1` erledigt beide Schritte. Wird auf GitHub ein Release veröffentlicht, baut GitHub das Paket und hängt es an den Release an.
 
