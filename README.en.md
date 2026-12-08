@@ -43,11 +43,14 @@ Download `TeamsControl-<version>.streamDeckPlugin` from the [releases](https://g
 
 Requirements: Windows 10/11, .NET 10 runtime or newer (`winget install Microsoft.DotNet.Runtime.10`), the new Microsoft Teams.
 
-## Build
+## Build and test
 
 ```
 dotnet publish TeamsControl.csproj -c Release -o out/com.github.bullworks-at.teamscontrol.sdPlugin
+dotnet test tests/TeamsControl.Tests/TeamsControl.Tests.csproj
 ```
+
+`test.bat` runs the tests. They check how the labels of the Teams buttons (German and English) are recognised, how the keys look and when they are visible depending on the Teams state, as well as the emoji images and the fallback shortcuts. GitHub also runs the tests before building the package.
 
 Zip the folder `out/com.github.bullworks-at.teamscontrol.sdPlugin` (the folder itself, not only its contents) and rename the zip to `TeamsControl-<version>.streamDeckPlugin`. `pack.ps1` does both steps. Publishing a release on GitHub builds the package and attaches it to the release.
 

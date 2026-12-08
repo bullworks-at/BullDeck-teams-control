@@ -21,6 +21,9 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Tests
+        run: dotnet test tests/TeamsControl.Tests/TeamsControl.Tests.csproj
+
       - name: Build and pack
         shell: pwsh
         run: ./pack.ps1

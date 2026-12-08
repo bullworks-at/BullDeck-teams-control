@@ -113,12 +113,17 @@ public static class TeamsPlugin
 
     static string? S(JsonObject s, string k) => s[k] is JsonValue v && v.TryGetValue<string>(out var x) && x.Length > 0 ? x : null;
 
+    /// <summary>Teams-Zustand, nach dem sich Aussehen und Funktion der Tasten richten.</summary>
+    internal readonly record struct TeamsView(bool InMeeting, bool ChatActive, bool? IsMuted, bool? IsVideoOn);
+
+    static TeamsView View() => new(_teams.InMeeting, _teams.ChatActive, _teams.IsMuted, _teams.IsVideoOn);
+
     /// <summary>Soll die Taste gerade sichtbar sein?</summary>
-    static bool Visible(string action, JsonObject s)
+    internal static bool Visible(string action, JsonObject s, TeamsView t)
     {
         if (action is P + "focus" or P + "answer") return true;
         if (S(s, "visibility") == "always") return true;
-        bool meeting = _teams.InMeeting, chat = _teams.ChatActive;
+        bool meeting = t.InMeeting, chat = t.ChatActive;
         return action switch
         {
             P + "emoji" => chat,
@@ -128,16 +133,16 @@ public static class TeamsPlugin
     }
 
     /// <summary>Bild (Datei in imgs) und Titel je nach Teams-Zustand.</summary>
-    static (string image, string? title) Look(string action, JsonObject s)
+    internal static (string image, string? title) Look(string action, JsonObject s, TeamsView t)
     {
-        if (!Visible(action, s)) return ("blank", "");
-        bool chat = _teams.ChatActive;
+        if (!Visible(action, s, t)) return ("blank", "");
+        bool chat = t.ChatActive;
         // Mit Bild: nur das Bild; ohne Bild: das Emoji als Text auf neutralem Hintergrund
         (string, string?) EmojiLook(string e) => EmojiImage(e) is { } img ? (img, "") : ("focus", e);
         return action switch
         {
-            P + "mute" => (_teams.IsMuted switch { true => "mute_off", false when _teams.InMeeting => "mute_on", _ => "mute_idle" }, ""),
-            P + "camera" => (_teams.IsVideoOn switch { true => "camera_on", false when _teams.InMeeting => "camera_off", _ => "camera_idle" }, ""),
+            P + "mute" => (t.IsMuted switch { true => "mute_off", false when t.InMeeting => "mute_on", _ => "mute_idle" }, ""),
+            P + "camera" => (t.IsVideoOn switch { true => "camera_on", false when t.InMeeting => "camera_off", _ => "camera_idle" }, ""),
             P + "reaction" or P + "hand" when chat && S(s, "emoji") is { } e => EmojiLook(e),
             P + "hand" => ("hand", "Hand"),
             P + "reaction" => ("reaction_" + (Reactions.Contains(S(s, "reaction") ?? "") ? S(s, "reaction") : "like"), ""),
@@ -157,11 +162,14 @@ public static class TeamsPlugin
     {
         if (EmojiImages.TryGetValue(e, out var known)) return "emoji_" + known;
         if (EmojiImageCache.TryGetValue(e, out var cached)) return cached;
-        var codepoints = e.EnumerateRunes().Where(r => r.Value != 0xFE0F).Select(r => r.Value.ToString("x"));
-        var name = "emoji_" + string.Join("-", codepoints);
+        var name = EmojiFileName(e);
         string? result = File.Exists(Path.Combine(_dir, "imgs", name + ".png")) ? name : null;
         return EmojiImageCache[e] = result;
     }
+
+    /// <summary>Dateiname (ohne .png) für ein Emoji: Codepoints in Hex, ohne Variantenwähler FE0F.</summary>
+    internal static string EmojiFileName(string e) =>
+        "emoji_" + string.Join("-", e.EnumerateRunes().Where(r => r.Value != 0xFE0F).Select(r => r.Value.ToString("x")));
 
     static string DataUrl(string name)
     {
@@ -175,7 +183,7 @@ public static class TeamsPlugin
     static void Update(string ctx)
     {
         if (!Contexts.TryGetValue(ctx, out var c)) return;
-        var (img, title) = Look(c.Action, c.Settings);
+        var (img, title) = Look(c.Action, c.Settings, View());
         if (img != c.Image) { c.Image = img; Send(new JsonObject { ["event"] = "setImage", ["context"] = ctx, ["payload"] = new JsonObject { ["image"] = DataUrl(img), ["target"] = 0 } }); }
         if (title != c.Title) { c.Title = title; Send(new JsonObject { ["event"] = "setTitle", ["context"] = ctx, ["payload"] = new JsonObject { ["title"] = title, ["target"] = 0 } }); }
     }
@@ -184,7 +192,7 @@ public static class TeamsPlugin
 
     static async Task Press(string action, JsonObject s)
     {
-        if (!Visible(action, s)) return;                       // ausgeblendet → keine Funktion
+        if (!Visible(action, s, View())) return;                      // ausgeblendet → keine Funktion
         async Task TeamsOr(string cmd, string? fallback, JsonObject? prm = null)
         {
             if (!await _teams.Send(cmd, prm) && fallback != null) Input.Combo(fallback);

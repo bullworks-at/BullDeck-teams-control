@@ -29,6 +29,17 @@ public sealed class TeamsClient : IDisposable
         ["surprised"] = "surprised-button",
     };
 
+    /// <summary>Mikro-Knopf-Beschriftung → stumm? (true/false, null = nicht erkannt)</summary>
+    internal static bool? ParseMuted(string? label) =>
+        label == null ? null : Muted.IsMatch(label) ? true : Unmuted.IsMatch(label) ? false : null;
+
+    /// <summary>Kamera-Knopf-Beschriftung → Kamera an? (true/false, null = nicht erkannt)</summary>
+    internal static bool? ParseVideoOn(string? label) =>
+        label == null ? null : CamOn.IsMatch(label) ? true : CamOff.IsMatch(label) ? false : null;
+
+    /// <summary>Reaktion ("like", "love", …) → AutomationId des Menüeintrags, null = unbekannt.</summary>
+    internal static string? ReactionButton(string type) => Reactions.TryGetValue(type, out var id) ? id : null;
+
     readonly BlockingCollection<Action> _queue = new();
     readonly CancellationTokenSource _stop = new();
     Thread? _thread;
@@ -99,8 +110,8 @@ public sealed class TeamsClient : IDisposable
             if (mic != null)
             {
                 st = TeamsStatus.InMeeting;
-                muted = Muted.IsMatch(mic) ? true : Unmuted.IsMatch(mic) ? false : null;
-                video = cam == null ? null : CamOn.IsMatch(cam) ? true : CamOff.IsMatch(cam) ? false : null;
+                muted = ParseMuted(mic);
+                video = ParseVideoOn(cam);
             }
             else if (running && Environment.TickCount64 < _holdUntil) st = Status;   // Menü verdeckt die Leiste
             else { st = running ? TeamsStatus.Running : TeamsStatus.NotRunning; muted = video = null; }
@@ -148,7 +159,7 @@ public sealed class TeamsClient : IDisposable
                         break;
                     case "send-reaction":
                         var type = (string?)parameters?["type"] ?? "like";
-                        if (!Reactions.TryGetValue(type, out var id)) { Log.Error($"Unbekannte Reaktion: {type}"); break; }
+                        if (ReactionButton(type) is not { } id) { Log.Error($"Unbekannte Reaktion: {type}"); break; }
                         _holdUntil = Environment.TickCount64 + 4000;
                         ok = b.PressMenuItem(ReactMenu, id);
                         break;
