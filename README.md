@@ -58,4 +58,4 @@ Den Ordner `out/com.github.bullworks-at.teamscontrol.sdPlugin` zippen (den Ordne
 
 ## Lizenz
 
-[MIT](LICENSE), © 2026 bullworks-at. Teile von Dritten – Microsoft Fluent Emoji, Fluent UI System Icons und der Ansatz von [danswett/streamdeck-teams-control](https://github.com/danswett/streamdeck-teams-control) – sind mit ihren Lizenzen in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) aufgeführt.
+PolyForm Strict 1.0.0 – siehe [LICENSE](LICENSE), © 2026 bullworks-at. Nutzung für nicht-kommerzielle Zwecke erlaubt; Verändern und Weitergeben nicht. Teile von Dritten – Microsoft Fluent Emoji, Fluent UI System Icons und der Ansatz von [danswett/streamdeck-teams-control](https://github.com/danswett/streamdeck-teams-control) – sind mit ihren Lizenzen in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) aufgeführt.
