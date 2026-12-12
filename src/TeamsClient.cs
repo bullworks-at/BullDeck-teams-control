@@ -29,6 +29,15 @@ public sealed class TeamsClient : IDisposable
         ["surprised"] = "surprised-button",
     };
 
+    // Knöpfe für Freigabe usw.: AutomationIds sind nicht bekannt bzw. ändern sich, deshalb
+    // zusätzlich per Beschriftung (deutsch/englisch). Mit „TeamsControl.exe probe --buttons“ prüfen.
+    internal static readonly string[] ShareIds = ["share-button", "screenshare-button", "share-tray-button"];
+    internal static readonly Regex ShareNames = new(@"^\s*(inhalte\s+)?(freigeben|teilen)\b|^\s*share\b|bildschirm\s*(freigeben|teilen)|freigabe\s+beenden|stop\s+(sharing|presenting)|präsentieren\s+beenden", RegexOptions.IgnoreCase);
+    internal static readonly Regex PopOutNames = new(@"ausklappen|ausdocken|pop\s*-?\s*out|in\s+(einem\s+)?neue[mn]\s+fenster|open\s+in\s+(a\s+)?new\s+window", RegexOptions.IgnoreCase);
+    internal static readonly Regex FullScreenNames = new(@"^\s*vollbild|full\s*screen", RegexOptions.IgnoreCase);
+    internal static readonly Regex ControlNames = new(@"steuerung\s+(übernehmen|anfordern|freigeben|zurückgeben|abgeben|beenden)|(take|request|release|give|stop)\s+(back\s+)?control", RegexOptions.IgnoreCase);
+    internal static readonly Regex AnnotateNames = new(@"anmerkung|annotation|annotate|kommentieren|kommentar\s+(starten|beenden)", RegexOptions.IgnoreCase);
+
     /// <summary>Mikro-Knopf-Beschriftung → stumm? (true/false, null = nicht erkannt)</summary>
     internal static bool? ParseMuted(string? label) =>
         label == null ? null : Muted.IsMatch(label) ? true : Unmuted.IsMatch(label) ? false : null;
@@ -134,6 +143,7 @@ public sealed class TeamsClient : IDisposable
 
     /// <summary>
     /// Befehl ausführen: "toggle-mute", "toggle-video", "toggle-hand", "leave-call",
+    /// "share" (Freigabe-Menü), "popout" ({"fullscreen": true|false}), "take-control", "annotate",
     /// "send-reaction" mit {"type": "like"|"love"|"applause"|"laugh"|"wow"}.
     /// false = kein Meeting gefunden / Knopf fehlt (dann greift ggf. das Ersatz-Tastenkürzel).
     /// </summary>
@@ -163,6 +173,23 @@ public sealed class TeamsClient : IDisposable
                         _holdUntil = Environment.TickCount64 + 4000;
                         ok = b.PressMenuItem(ReactMenu, id);
                         break;
+                    case "share": ok = b.PressButton(ShareIds, ShareNames); break;
+                    case "take-control": ok = b.PressButton([], ControlNames); break;
+                    case "annotate": ok = b.PressButton([], AnnotateNames); break;
+                    case "popout":
+                    {
+                        var before = b.WindowSet();
+                        ok = b.PressButton([], PopOutNames);
+                        if (!ok || (bool?)parameters?["fullscreen"] == false) break;
+                        // Das neue Fenster abwarten, dann maximieren und Vollbild versuchen
+                        for (int i = 0; i < 30; i++)
+                        {
+                            Thread.Sleep(200);
+                            var neu = b.WindowSet().Where(w => !before.Contains(w)).ToList();
+                            if (neu.Count > 0) { b.Fullscreen(neu[^1], FullScreenNames); break; }
+                        }
+                        break;
+                    }
                     default: Log.Error($"Unbekannter Teams-Befehl: {action}"); break;
                 }
                 Log.Info($"Teams {action}: {(ok ? "ok" : "nicht möglich (kein Meeting?)")} ({sw.ElapsedMilliseconds} ms)");

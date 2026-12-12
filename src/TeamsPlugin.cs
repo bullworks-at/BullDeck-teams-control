@@ -12,7 +12,8 @@ namespace TeamsControl;
 /// <summary>
 /// Teams-Plugin im Stream-Deck/OpenDeck-Format (läuft unter BullDeck, aber grundsätzlich auch unter Stream Deck/OpenDeck).
 /// Start: TeamsControl.exe -port P -pluginUUID U -registerEvent registerPlugin -info {...}
-///        TeamsControl.exe probe [--menu]   → prüft, ob die Teams-Knöpfe gefunden werden (teams-probe.log)
+///        TeamsControl.exe probe [--menu] [--buttons]   → prüft, ob die Teams-Knöpfe gefunden werden (teams-probe.log);
+///        --buttons listet alle Knöpfe mit Beschriftung und AutomationId (für Freigabe, Ausklappen, Steuerung, Kommentar)
 /// </summary>
 public static class TeamsPlugin
 {
@@ -41,7 +42,7 @@ public static class TeamsPlugin
     public static int Main(string[] args)
     {
         try { SetProcessDpiAwarenessContext(new IntPtr(-4)); } catch (EntryPointNotFoundException) { }
-        if (args.Length > 0 && args[0] == "probe") return Probe(args.Contains("--menu"));
+        if (args.Length > 0 && args[0] == "probe") return Probe(args.Contains("--menu"), args.Contains("--buttons"));
 
         string Arg(string n) { int i = Array.IndexOf(args, n); return i >= 0 && i + 1 < args.Length ? args[i + 1] : throw new ArgumentException($"{n} fehlt"); }
         var port = int.Parse(Arg("-port"));
@@ -126,6 +127,7 @@ public static class TeamsPlugin
         bool meeting = t.InMeeting, chat = t.ChatActive;
         return action switch
         {
+            P + "share" or P + "popout" or P + "control" or P + "annotate" => meeting,
             P + "emoji" => chat,
             P + "reaction" or P + "hand" => meeting || (chat && S(s, "emoji") != null) || (action == P + "hand" && chat),
             _ => meeting || chat,
@@ -149,7 +151,12 @@ public static class TeamsPlugin
             P + "emoji" => EmojiLook(S(s, "emoji") ?? "🙂"),
             P + "leave" => ("leave", "Auflegen"),
             P + "focus" => ("focus", "Teams\nnach vorne"),
-            P + "answer" => ("answer", "Abheben"),
+            // Abheben/Auflegen in einer Taste: im Gespräch rot zum Auflegen, sonst grün zum Abheben
+            P + "answer" => t.InMeeting ? ("leave", "Auflegen") : ("answer", "Abheben"),
+            P + "share" => ("share", "Freigeben"),
+            P + "popout" => ("popout", "Ausklappen"),
+            P + "control" => ("control", "Steuerung"),
+            P + "annotate" => ("annotate", "Kommentar"),
             _ => ("blank", ""),
         };
     }
@@ -215,8 +222,17 @@ public static class TeamsPlugin
                 case P + "emoji":
                     if (_teams.ChatActive) Input.Type(S(s, "emoji") ?? "🙂");
                     break;
+                case P + "share": await TeamsOr("share", "ctrl+shift+e"); break;
+                case P + "popout":
+                    await TeamsOr("popout", null, new JsonObject { ["fullscreen"] = S(s, "fullscreen") != "no" });
+                    break;
+                case P + "control": await TeamsOr("take-control", null); break;
+                case P + "annotate": await TeamsOr("annotate", null); break;
                 case P + "focus":
                     if (!WindowFocus.Activate(["ms-teams", "Teams"], null)) Process.Start(new ProcessStartInfo("msteams:") { UseShellExecute = true });
+                    break;
+                case P + "answer" when _teams.InMeeting:
+                    await TeamsOr("leave-call", "ctrl+shift+h");
                     break;
                 case P + "answer":
                     // Teams kann Anrufe nur per Tastenkürzel annehmen – dafür muss es vorne sein
@@ -231,7 +247,7 @@ public static class TeamsPlugin
 
     // ------------------------------------------------------------------ Diagnose
 
-    static int Probe(bool menu)
+    static int Probe(bool menu, bool buttons = false)
     {
         string text = "";
         var t = new Thread(() =>
@@ -245,6 +261,7 @@ public static class TeamsPlugin
                 for (int i = 8; i > 0; i--) { Console.Write($"{i} "); Thread.Sleep(1000); }
                 Console.WriteLine();
                 text += new TeamsUia().ProbeFocus();
+                if (buttons) text += new TeamsUia().ProbeButtons();
                 if (menu)
                     text += new TeamsUia().ProbeMenu("reaction-menu-button",
                         ["raisehands-button", "like-button", "heart-button", "applause-button", "laugh-button", "surprised-button"]);

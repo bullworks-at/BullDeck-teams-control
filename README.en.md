@@ -19,7 +19,11 @@ Developed for [BullDeck](https://github.com/bullworks-at/bulldeck). Because it u
 | Emoji (chat) | Inserts an emoji into the chat input: pick from all smileys or type your own; only visible while the cursor is in a chat |
 | Leave | Hangs up |
 | Bring Teams to front | |
-| Answer call | Brings Teams to the front and presses the answer shortcut |
+| Answer / hang up | Green: brings Teams to the front and presses the answer shortcut. Red during a call: one press hangs up |
+| Share screen | Opens the share menu in a meeting (choose screen or window); while sharing, a press stops it |
+| Pop out | Opens shared content or the meeting in its own window; optionally maximized in full screen right away |
+| Take control | Takes control of a shared screen, or gives it back |
+| Annotate | Starts or stops annotation on a running share |
 
 By default the meeting keys are only shown during a meeting or call, or while the cursor is in a Teams chat; otherwise they stay black and do nothing. Each key's settings page can switch this to *always*.
 
@@ -35,7 +39,7 @@ A Teams update can rename buttons. To check what the plugin sees, run this durin
 TeamsControl.exe probe --menu
 ```
 
-The result is written to `teams-probe.log` next to the program.
+The result is written to `teams-probe.log` next to the program. For share, pop out, take control and annotate the plugin also looks for the buttons by their label; `TeamsControl.exe probe --buttons` lists all buttons with label and AutomationId.
 
 ## Install
 

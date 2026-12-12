@@ -19,7 +19,11 @@ Entwickelt für [BullDeck](https://github.com/bullworks-at/bulldeck). Da es das 
 | Emoji (Chat) | Fügt ein Emoji in die Chat-Eingabe ein: Auswahl aus allen Smileys oder ein eigenes eintippen; nur sichtbar, solange der Cursor in einem Chat steht |
 | Auflegen | Beendet das Gespräch |
 | Teams nach vorne | |
-| Anruf annehmen | Holt Teams nach vorne und drückt die Tastenkombination zum Abheben |
+| Abheben / Auflegen | Grün: holt Teams nach vorne und drückt die Tastenkombination zum Abheben. Im Gespräch rot: ein Druck legt auf |
+| Bildschirm freigeben | Öffnet im Meeting das Freigabe-Menü (Bildschirm oder Fenster wählen); während einer Freigabe beendet ein Druck sie |
+| Ausklappen | Öffnet geteilte Inhalte bzw. das Meeting in einem eigenen Fenster; einstellbar gleich maximiert im Vollbild |
+| Steuerung übernehmen | „Take Control“: Steuerung eines freigegebenen Bildschirms übernehmen bzw. wieder abgeben |
+| Kommentieren | „Annotation“: Kommentieren auf einer laufenden Freigabe starten bzw. beenden |
 
 Standardmäßig werden die Meeting-Tasten nur während eines Meetings oder Anrufs angezeigt oder solange der Cursor in einem Teams-Chat steht; sonst bleiben sie schwarz und tun nichts. In den Einstellungen jeder Taste lässt sich das auf *immer* umstellen.
 
@@ -33,7 +37,7 @@ Ein Teams-Update kann Schaltflächen umbenennen. Um zu prüfen, was das Plugin s
 TeamsControl.exe probe --menu
 ```
 
-Das Ergebnis steht in `teams-probe.log` neben dem Programm.
+Das Ergebnis steht in `teams-probe.log` neben dem Programm. Für Freigeben, Ausklappen, Steuerung und Kommentieren sucht das Plugin die Schaltflächen auch nach ihrer Beschriftung; `TeamsControl.exe probe --buttons` listet alle Schaltflächen mit Beschriftung und AutomationId auf.
 
 ## Installieren
 
