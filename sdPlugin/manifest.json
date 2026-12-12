@@ -1,6 +1,6 @@
 {
   "Name": "Teams Control",
-  "Version": "1.0.0.0",
+  "Version": "1.0.1.0",
   "Author": "bullworks-at",
   "URL": "https://github.com/bullworks-at/BullDeck-teams-control",
   "Description": "Mikro, Kamera, Hand, Reaktionen und Emojis für das neue Microsoft Teams (kein Produkt von Microsoft) – über die Windows-Bedienungshilfen, auch wenn Teams im Hintergrund ist.",
@@ -25,6 +25,14 @@
       "Tooltip": "Fügt ein Emoji in die Chat-Eingabe ein; nur sichtbar, solange der Cursor im Chat steht", "States": [ { "Image": "imgs/emoji_smile" } ] },
     { "UUID": "com.github.bullworks-at.teamscontrol.leave", "Name": "Auflegen", "Icon": "imgs/act_leave", "States": [ { "Image": "imgs/leave", "Title": "Auflegen", "TitleAlignment": "middle" } ] },
     { "UUID": "com.github.bullworks-at.teamscontrol.focus", "Name": "Teams nach vorne", "Icon": "imgs/act_focus", "States": [ { "Image": "imgs/focus", "Title": "Teams\nnach vorne", "TitleAlignment": "middle" } ] },
-    { "UUID": "com.github.bullworks-at.teamscontrol.answer", "Name": "Anruf annehmen", "Icon": "imgs/act_answer", "States": [ { "Image": "imgs/answer", "Title": "Abheben", "TitleAlignment": "middle" } ] }
+    { "UUID": "com.github.bullworks-at.teamscontrol.answer", "Name": "Abheben / Auflegen", "Icon": "imgs/act_answer", "Tooltip": "Grün = abheben; im Gespräch rot = auflegen", "States": [ { "Image": "imgs/answer", "Title": "Abheben", "TitleAlignment": "middle" } ] },
+    { "UUID": "com.github.bullworks-at.teamscontrol.share", "Name": "Bildschirm freigeben", "Icon": "imgs/act_share", "Tooltip": "Öffnet im Meeting das Freigabe-Menü (Bildschirm oder Fenster wählen); nochmal drücken beendet die Freigabe",
+      "States": [ { "Image": "imgs/share", "Title": "Freigeben", "TitleAlignment": "middle" } ] },
+    { "UUID": "com.github.bullworks-at.teamscontrol.popout", "Name": "Ausklappen", "Icon": "imgs/act_popout", "Tooltip": "Geteilte Inhalte bzw. das Meeting in einem eigenen Fenster öffnen, auf Wunsch gleich im Vollbild",
+      "States": [ { "Image": "imgs/popout", "Title": "Ausklappen", "TitleAlignment": "middle" } ] },
+    { "UUID": "com.github.bullworks-at.teamscontrol.control", "Name": "Steuerung übernehmen", "Icon": "imgs/act_control", "Tooltip": "Take Control: Steuerung eines freigegebenen Bildschirms übernehmen bzw. wieder abgeben",
+      "States": [ { "Image": "imgs/control", "Title": "Steuerung", "TitleAlignment": "middle" } ] },
+    { "UUID": "com.github.bullworks-at.teamscontrol.annotate", "Name": "Kommentieren", "Icon": "imgs/act_annotate", "Tooltip": "Annotation: Kommentieren auf einer laufenden Freigabe starten bzw. beenden",
+      "States": [ { "Image": "imgs/annotate", "Title": "Kommentar", "TitleAlignment": "middle" } ] }
   ]
 }

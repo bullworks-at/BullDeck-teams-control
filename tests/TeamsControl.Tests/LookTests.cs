@@ -31,6 +31,7 @@ public class LookTests
         Assert.True(TeamsPlugin.Visible(P + action, new JsonObject(), Idle));
         Assert.Equal(("focus", "Teams\nnach vorne"), Look("focus", Idle));
         Assert.Equal(("answer", "Abheben"), Look("answer", Idle));
+        Assert.True(TeamsPlugin.Visible(P + action, new JsonObject(), Meeting()));
     }
 
     [Theory]

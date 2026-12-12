@@ -30,6 +30,8 @@ public sealed class TeamsUia
     [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
     [DllImport("user32.dll")] static extern bool ScreenToClient(IntPtr h, ref POINT p);
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
 
     const uint WM_GETOBJECT = 0x003D, WM_MOUSEMOVE = 0x0200, WM_LBUTTONDOWN = 0x0201, WM_LBUTTONUP = 0x0202;
     static readonly IntPtr OBJID_CLIENT = new(-4);
@@ -263,6 +265,113 @@ public sealed class TeamsUia
         Collapse(host);
         Thread.Sleep(200);
         if (Find(menuId) is { } h && Find("microphone-button") == null) Click(h);
+    }
+
+    // ------------------------------------------------------------------ Knöpfe nach Beschriftung
+
+    /// <summary>Anklickbare Elemente (Knöpfe, Menüeinträge …) eines Fensters.</summary>
+    IEnumerable<IUIAutomationElement> Clickables(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero || !IsWindow(hwnd)) yield break;
+        IUIAutomationElementArray? all;
+        try { all = Uia.ElementFromHandle(hwnd).FindAll(UiaIds.ScopeDescendants, Uia.CreateTrueCondition()); }
+        catch (COMException) { yield break; }
+        catch (InvalidCastException) { yield break; }
+        if (all == null) yield break;
+        int n;
+        try { n = all.Length; } catch (COMException) { yield break; }
+        for (int i = 0; i < n; i++)
+        {
+            IUIAutomationElement el; int type;
+            try { el = all.GetElement(i); type = el.CurrentControlType; } catch (COMException) { continue; }
+            if (type is UiaIds.ButtonControl or UiaIds.MenuItemControl or UiaIds.SplitButtonControl or UiaIds.ListItemControl or UiaIds.TabItemControl)
+                yield return el;
+        }
+    }
+
+    /// <summary>
+    /// Knopf suchen: erst per AutomationId, dann per Beschriftung (deutsch/englisch).
+    /// Gesucht wird im Meeting-Fenster zuerst, dann in allen anderen Teams-Fenstern.
+    /// </summary>
+    IUIAutomationElement? FindButton(string[] ids, System.Text.RegularExpressions.Regex names, out IntPtr window)
+    {
+        window = IntPtr.Zero;
+        var m = MeetingWindow(forceScan: true);
+        var wins = TeamsWindows();
+        var order = m != IntPtr.Zero ? new[] { m }.Concat(wins.Where(w => w != m)).ToList() : wins;
+        foreach (var w in order)
+        {
+            Nudge(w);
+            foreach (var id in ids)
+                if (FindIn(w, id) is { } byId) { window = w; return byId; }
+        }
+        foreach (var w in order)
+            foreach (var el in Clickables(w))
+            {
+                string name;
+                try { name = el.CurrentName ?? ""; } catch (COMException) { continue; }
+                if (name.Length > 0 && names.IsMatch(name)) { window = w; return el; }
+            }
+        return null;
+    }
+
+    /// <summary>Knopf per AutomationId oder Beschriftung klicken.</summary>
+    public bool PressButton(string[] ids, System.Text.RegularExpressions.Regex names)
+    {
+        var el = FindButton(ids, names, out var w);
+        if (el == null) return false;
+        var keep = _meeting;
+        if (w != IntPtr.Zero) _meeting = w;         // Click() klickt in das Renderfenster dieses Fensters
+        try { return Click(el); }
+        finally { _meeting = keep; }
+    }
+
+    /// <summary>Sichtbare Teams-Fenster (für „Ausklappen“: neues Fenster erkennen).</summary>
+    public HashSet<IntPtr> WindowSet() => TeamsWindows().ToHashSet();
+
+    /// <summary>Fenster nach vorne holen und maximieren; danach „Vollbild“ in Teams versuchen.</summary>
+    public void Fullscreen(IntPtr w, System.Text.RegularExpressions.Regex fullNames)
+    {
+        ShowWindow(w, 3);                 // SW_MAXIMIZE
+        SetForegroundWindow(w);
+        Thread.Sleep(600);
+        Nudge(w, force: true);
+        Thread.Sleep(300);
+        foreach (var el in Clickables(w))
+        {
+            string name;
+            try { name = el.CurrentName ?? ""; } catch (COMException) { continue; }
+            if (!fullNames.IsMatch(name)) continue;
+            var keep = _meeting; _meeting = w;
+            try { Click(el); } finally { _meeting = keep; }
+            return;
+        }
+    }
+
+    /// <summary>Für die Diagnose: alle Knöpfe mit Beschriftung und AutomationId auflisten.</summary>
+    public string ProbeButtons()
+    {
+        var sb = new StringBuilder();
+        var sbt = new StringBuilder(512);
+        foreach (var w in TeamsWindows())
+        {
+            Nudge(w, force: true);
+            Thread.Sleep(500);
+            sbt.Clear(); GetWindowTextW(w, sbt, sbt.Capacity);
+            sb.AppendLine($"Knöpfe in Fenster 0x{w.ToInt64():X} \"{sbt}\":");
+            foreach (var el in Clickables(w))
+            {
+                try
+                {
+                    var name = el.CurrentName ?? "";
+                    var id = el.CurrentAutomationId ?? "";
+                    if (name.Length == 0 && id.Length == 0) continue;
+                    sb.AppendLine($"  [{el.CurrentControlType}] \"{name}\"  id={id}");
+                }
+                catch (COMException) { }
+            }
+        }
+        return sb.ToString();
     }
 
     /// <summary>Für die Diagnose: was sieht das Plugin in Teams?</summary>

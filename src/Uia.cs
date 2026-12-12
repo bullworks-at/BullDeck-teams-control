@@ -33,7 +33,7 @@ interface IUIAutomation
     void _get_ControlViewCondition();
     void _get_ContentViewCondition();
     void _CreateCacheRequest();
-    void _CreateTrueCondition();
+    IUIAutomationCondition CreateTrueCondition();
     void _CreateFalseCondition();
     IUIAutomationCondition CreatePropertyCondition(int propertyId, [MarshalAs(UnmanagedType.Struct)] object value);
 }
@@ -48,7 +48,8 @@ interface IUIAutomationElement
     void _GetRuntimeId();
     [return: MarshalAs(UnmanagedType.Interface)]
     IUIAutomationElement? FindFirst(int scope, IUIAutomationCondition condition);
-    void _FindAll();
+    [return: MarshalAs(UnmanagedType.Interface)]
+    IUIAutomationElementArray? FindAll(int scope, IUIAutomationCondition condition);
     void _FindFirstBuildCache();
     void _FindAllBuildCache();
     void _BuildUpdatedCache();
@@ -88,6 +89,13 @@ interface IUIAutomationElement
     UiaRect CurrentBoundingRectangle { get; }
 }
 
+[ComImport, Guid("14314595-b4bc-4055-95f2-58f2e42c9855"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IUIAutomationElementArray
+{
+    int Length { get; }
+    IUIAutomationElement GetElement(int index);
+}
+
 [ComImport, Guid("fb377fbe-8ea6-46d5-9c73-6499642d3059"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 interface IUIAutomationInvokePattern { void Invoke(); }
 
@@ -101,4 +109,5 @@ static class UiaIds
     public const int ExpandCollapsePattern = 10005;
     public const int ScopeDescendants = 4;
     public const int EditControl = 50004, DocumentControl = 50030;
+    public const int ButtonControl = 50000, MenuItemControl = 50011, ListItemControl = 50007, SplitButtonControl = 50031, TabItemControl = 50019;
 }
