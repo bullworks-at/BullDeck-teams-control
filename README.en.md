@@ -60,4 +60,4 @@ Zip the folder `out/com.github.bullworks-at.teamscontrol.sdPlugin` (the folder i
 
 ## License
 
-[MIT](LICENSE), © 2026 bullworks-at. Third-party parts – Microsoft Fluent Emoji, Fluent UI System Icons, and the approach of [danswett/streamdeck-teams-control](https://github.com/danswett/streamdeck-teams-control) – are listed with their licenses in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+PolyForm Strict 1.0.0 – see [LICENSE](LICENSE), © 2026 bullworks-at. Noncommercial use is permitted; modifying and redistributing are not. Third-party parts – Microsoft Fluent Emoji, Fluent UI System Icons, and the approach of [danswett/streamdeck-teams-control](https://github.com/danswett/streamdeck-teams-control) – are listed with their licenses in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
