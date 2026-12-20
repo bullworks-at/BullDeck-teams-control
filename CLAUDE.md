@@ -11,3 +11,4 @@ Kennung `com.github.bullworks-at.teamscontrol`. Allgemeine Regeln: siehe `..\..\
 - Fremdmaterial ist in `THIRD-PARTY-NOTICES.txt` vermerkt.
 - Bauen: `pack.ps1` (Paket) oder über `bulldeck\build.bat`.
 - Tests: `tests/TeamsControl.Tests` (`test.bat`) – Erkennung der Knopf-Beschriftungen, Aussehen/Sichtbarkeit der Tasten je Teams-Zustand (`TeamsPlugin.TeamsView`), Emoji-Dateinamen, Tastennamen. Die UI-Automation selbst ist nicht automatisch getestet (dafür `teams-probe.bat`).
+- Hochladen und Release: `push.bat` (dieselbe Datei in allen BullDeck-Repos; Beschreibung in `bulldeck\CLAUDE.md`).
