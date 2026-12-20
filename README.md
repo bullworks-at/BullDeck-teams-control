@@ -2,7 +2,7 @@
 
 *[English version](README.en.md)*
 
-Ein Plugin im **Stream-Deck-Plugin-Format**, das das neue Microsoft Teams unter Windows steuert: Mikrofon, Kamera, Hand heben, Reaktionen, Chat-Emojis, Auflegen, Abheben und Teams nach vorne holen. Es funktioniert auch, während Teams im Hintergrund ist.
+Ein Plugin im **Stream-Deck-Plugin-Format**, das das neue Microsoft Teams unter Windows steuert: Mikrofon, Kamera, Hand heben, Reaktionen, Chat-Emojis, Abheben, Auflegen, Teams nach vorne holen, Bildschirm freigeben, Ausklappen, Steuerung übernehmen und Kommentieren. Es funktioniert auch, während Teams im Hintergrund ist.
 
 Entwickelt für [BullDeck](https://github.com/bullworks-at/bulldeck). Da es das übliche Stream-Deck-Plugin-Protokoll verwendet, sollte es auch in OpenDeck und der Stream-Deck-App von Elgato laufen; getestet ist es bisher nur mit BullDeck.
 
@@ -41,9 +41,10 @@ Das Ergebnis steht in `teams-probe.log` neben dem Programm. Für Freigeben, Ausk
 
 ## Installieren
 
-`TeamsControl-<version>.streamDeckPlugin` unter [Releases](https://github.com/bullworks-at/BullDeck-teams-control/releases) herunterladen und ins BullDeck-Fenster ziehen (oder bei installierter Stream-Deck-App doppelklicken).
+- **Mit dem BullDeck-Setup:** [BullDeck-Setup.exe](https://github.com/bullworks-at/bulldeck/releases/latest/download/BullDeck-Setup.exe) ausführen und „Teams Control“ in der Plugin-Liste anhaken. Ist BullDeck schon installiert, das Setup einfach nochmal ausführen; das bringt auch die Plugins auf den neuesten Stand.
+- **Von Hand:** `TeamsControl-<version>.streamDeckPlugin` unter [Releases](https://github.com/bullworks-at/BullDeck-teams-control/releases) herunterladen und ins BullDeck-Fenster ziehen. Bei installierter Stream-Deck-App genügt ein Doppelklick.
 
-Voraussetzungen: Windows 10/11, .NET 10 Runtime oder neuer (`winget install Microsoft.DotNet.Runtime.10`), das neue Microsoft Teams.
+Voraussetzungen: Windows 10/11, .NET 10 Runtime oder neuer (bringt das BullDeck-Setup mit), das neue Microsoft Teams.
 
 ## Bauen und testen
 
@@ -52,9 +53,11 @@ dotnet publish TeamsControl.csproj -c Release -o out/com.github.bullworks-at.tea
 dotnet test tests/TeamsControl.Tests/TeamsControl.Tests.csproj
 ```
 
-`test.bat` führt die Tests aus. Sie prüfen, wie die Beschriftungen der Teams-Knöpfe (deutsch und englisch) erkannt werden, wie die Tasten je nach Teams-Zustand aussehen und wann sie sichtbar sind, sowie die Emoji-Bilder und die Ersatz-Tastenkürzel. Bevor das Paket gebaut wird, laufen die Tests auch auf GitHub.
+- `pack.ps1` baut und verpackt das Plugin als `.streamDeckPlugin`, `test.bat` führt die Tests aus.
+- Liegt dieses Repository neben BullDeck (`..\BullDeck-teams-control`), baut `build.bat` von BullDeck das Plugin gleich mit.
+- `push.bat` lädt Änderungen hoch, erhöht auf Wunsch die Version und bietet danach an, ein Release zu veröffentlichen. Für jedes veröffentlichte Release laufen auf GitHub die Tests, und das Paket wird angehängt.
 
-Den Ordner `out/com.github.bullworks-at.teamscontrol.sdPlugin` zippen (den Ordner selbst, nicht nur seinen Inhalt) und die ZIP-Datei in `TeamsControl-<version>.streamDeckPlugin` umbenennen. `pack.ps1` erledigt beide Schritte. Wird auf GitHub ein Release veröffentlicht, baut GitHub das Paket und hängt es an den Release an.
+Die Tests prüfen, wie die Beschriftungen der Teams-Knöpfe (deutsch und englisch) erkannt werden, wie die Tasten je nach Teams-Zustand aussehen und wann sie sichtbar sind, sowie die Emoji-Bilder und die Ersatz-Tastenkürzel. Die UI Automation selbst prüft `teams-probe.bat` von BullDeck im laufenden Meeting.
 
 ## Lizenz
 
