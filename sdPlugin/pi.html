@@ -3,19 +3,27 @@
 <head>
 <meta charset="utf-8">
 <style>
-  body { margin: 0; padding: 14px 16px; background: #2D2D2D; color: #E6E6E6; font: 13px/1.45 "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+  body { margin: 0; padding: 14px 22px; background: transparent; color: #1D2025; font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
   .f { margin-bottom: 12px; }
-  label { display: block; margin-bottom: 4px; color: #C8C8C8; }
-  select, input { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #4A4A4A; border-radius: 5px; background: #3D3D3D; color: #F0F0F0; font: inherit; }
-  .help { color: #9A9A9A; font-size: 12px; margin-top: 4px; }
+  label { display: block; margin-bottom: 5px; color: #1D2025; font-weight: 600; font-size: 14px; }
+  select, input { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #CDD1D7; border-radius: 6px; background: #fff; color: #1D2025; font: inherit; }
+  .help { color: #5C6470; font-size: 14px; margin-top: 4px; }
   .emojis { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .emojis button { font-size: 36px; line-height: 1; padding: 0; width: 68px; height: 68px; border: 1px solid #4A4A4A; border-radius: 5px; background: #3D3D3D; cursor: pointer; }
-  .emojis button:hover { border-color: #888; }
+  .emojis button { font-size: 36px; line-height: 1; padding: 0; width: 68px; height: 68px; border: 1px solid #CDD1D7; border-radius: 6px; background: #fff; cursor: pointer; }
+  .emojis button:hover { border-color: #AEB4BC; }
   .emojis.all { max-height: 380px; overflow-y: auto; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
+<div class="f" id="fVis" hidden>
+  <label for="visibility">Anzeigen</label>
+  <select id="visibility">
+    <option value="auto">Nur im Meeting/Anruf oder in der Chat-Eingabe</option>
+    <option value="always">Immer</option>
+  </select>
+  <div class="help">Ausgeblendete Tasten bleiben schwarz und reagieren nicht.</div>
+</div>
 <div class="f" id="fReaction" hidden>
   <label for="reaction">Reaktion im Meeting</label>
   <select id="reaction">
@@ -38,14 +46,6 @@
     <option value="yes">Fenster gleich im Vollbild</option>
     <option value="no">Fenster normal lassen</option>
   </select>
-</div>
-<div class="f" id="fVis" hidden>
-  <label for="visibility">Anzeigen</label>
-  <select id="visibility">
-    <option value="auto">Nur im Meeting/Anruf oder in der Chat-Eingabe</option>
-    <option value="always">Immer</option>
-  </select>
-  <div class="help">Ausgeblendete Tasten bleiben schwarz und reagieren nicht.</div>
 </div>
 <script>
 let ws, ctx, action, settings = {};
