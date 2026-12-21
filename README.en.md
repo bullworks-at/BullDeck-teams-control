@@ -4,6 +4,8 @@
 
 A plugin in the **Stream Deck plugin format** that controls the new Microsoft Teams on Windows: microphone, camera, raise hand, reactions, chat emojis, answer, leave, bring Teams to the front, share screen, pop out, take control and annotate. It works while Teams is in the background.
 
+**Windows only** (10/11).
+
 Developed for [BullDeck](https://github.com/bullworks-at/bulldeck). Because it uses the standard Stream Deck plugin protocol, it should also run in OpenDeck and the Elgato Stream Deck app, but so far it has only been tested with BullDeck.
 
 > Teams Control is not affiliated with, endorsed or sponsored by Microsoft. "Microsoft Teams" is a trademark of Microsoft Corporation.

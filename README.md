@@ -4,6 +4,8 @@
 
 Ein Plugin im **Stream-Deck-Plugin-Format**, das das neue Microsoft Teams unter Windows steuert: Mikrofon, Kamera, Hand heben, Reaktionen, Chat-Emojis, Abheben, Auflegen, Teams nach vorne holen, Bildschirm freigeben, Ausklappen, Steuerung übernehmen und Kommentieren. Es funktioniert auch, während Teams im Hintergrund ist.
 
+**Läuft nur unter Windows** (10/11).
+
 Entwickelt für [BullDeck](https://github.com/bullworks-at/bulldeck). Da es das übliche Stream-Deck-Plugin-Protokoll verwendet, sollte es auch in OpenDeck und der Stream-Deck-App von Elgato laufen; getestet ist es bisher nur mit BullDeck.
 
 > Teams Control steht in keiner Verbindung zu Microsoft und wird von Microsoft weder unterstützt noch gesponsert. „Microsoft Teams“ ist eine Marke der Microsoft Corporation.
