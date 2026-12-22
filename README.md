@@ -61,6 +61,10 @@ dotnet test tests/TeamsControl.Tests/TeamsControl.Tests.csproj
 
 Die Tests prüfen, wie die Beschriftungen der Teams-Knöpfe (deutsch und englisch) erkannt werden, wie die Tasten je nach Teams-Zustand aussehen und wann sie sichtbar sind, sowie die Emoji-Bilder und die Ersatz-Tastenkürzel. Die UI Automation selbst lässt sich nur im laufenden Meeting prüfen, mit `TeamsControl.exe probe --menu` (siehe oben).
 
+## Datenschutz
+
+Das Plugin **sammelt keine Daten**, enthält keine Statistik oder Telemetrie und **überträgt nichts** – weder an mich (den Entwickler, bullworks-at) noch an irgendeinen anderen Web-Dienst. Es bedient nur die Schaltflächen von Teams auf deinem PC.
+
 ## Lizenz
 
 PolyForm Strict 1.0.0 – siehe [LICENSE](LICENSE), © 2026 bullworks-at. Nutzung für nicht-kommerzielle Zwecke erlaubt; Verändern und Weitergeben nicht. Teile von Dritten – Microsoft Fluent Emoji, Fluent UI System Icons und der Ansatz von [danswett/streamdeck-teams-control](https://github.com/danswett/streamdeck-teams-control) – sind mit ihren Lizenzen in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) aufgeführt.
