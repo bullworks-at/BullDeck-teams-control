@@ -35,6 +35,12 @@ public static class TeamsPlugin
     {
         ["👍"] = "like", ["❤️"] = "love", ["❤"] = "love", ["😂"] = "joy", ["😊"] = "smile", ["😮"] = "wow",
         ["😢"] = "cry", ["🙏"] = "pray", ["🎉"] = "party", ["😆"] = "laugh", ["👏"] = "applause",
+        // Teams-Kürzel: werden als Text getippt, Teams macht daraus sein eigenes (animiertes) Emoji
+        ["(dream)"] = "1f4ad", ["(headbang)"] = "1f918", ["(call)"] = "1f4de", ["(highfive)"] = "270b",
+        ["(rock)"] = "1f918", ["(ttm)"] = "1f5e3", ["(whew)"] = "1f605", ["(facepalm)"] = "1f926",
+        ["(yn)"] = "1f91e", ["(beermugs)"] = "1f37b", ["(beer)"] = "1f37a", ["(cheers)"] = "1f942",
+        ["(fistbump)"] = "1f44a", ["(cake)"] = "1f382", ["(champagne)"] = "1f37e", ["(questionmark)"] = "2753",
+        ["(dollar)"] = "1f4b2",
     };
     static readonly Dictionary<string, string?> EmojiImageCache = new();
     static readonly HashSet<string> Reactions = ["like", "love", "applause", "laugh", "wow"];

@@ -36,7 +36,7 @@
 </div>
 <div class="f" id="fEmoji" hidden>
   <label for="emoji" id="emojiLabel">Emoji für die Chat-Eingabe</label>
-  <input id="emoji" maxlength="16" placeholder="z. B. 👍">
+  <input id="emoji" maxlength="24" placeholder="z. B. 👍 oder (headbang)">
   <div class="emojis all" id="picker"></div>
   <div class="help" id="emojiHelp"></div>
 </div>
@@ -66,10 +66,12 @@ function show() {
   $("fullscreen").value = settings.fullscreen || "yes";
 }
 
-// Auswahl: zuerst Handzeichen, dann alle Smileys (Unicode-Gruppe „Smileys & Emotion“, Gesichter).
+// Auswahl: zuerst Handzeichen, Herzen und häufige Symbole, dann alle Smileys (Unicode-Gruppe „Smileys & Emotion“, Gesichter).
 // Einzelne Einträge, weil manche Smileys aus mehreren Zeichen bestehen (z. B. 😶‍🌫️).
 const SMILEYS = [
-  "👍", "👎", "👏", "👌",
+  "👍", "👎", "👏", "👌", "🙏", "🙌", "👋", "🤝", "💪", "✌️", "🤞", "🤦", "🤷",
+  "❤️", "🧡", "💛", "💚", "💙", "💜", "🩷", "🤎", "🖤", "🤍", "💔", "❤️‍🔥", "💕", "💖",
+  "🎉", "🔥", "✨", "⭐", "💯", "✅", "❌", "⚠️", "👀", "💡", "🚀", "☕", "🍺",
   "😀", "😃", "😄", "😁", "😆", "😅", "🤣", "😂", "🙂", "🙃", "🫠", "😉", "😊", "😇", "🥰", "😍",
   "🤩", "😘", "😗", "☺️", "😚", "😙", "🥲", "😋", "😛", "😜", "🤪", "😝", "🤑", "🤗", "🤭", "🫢",
   "🫣", "🤫", "🤔", "🫡", "🤐", "🤨", "😐", "😑", "😶", "🫥", "😶‍🌫️", "😏", "😒", "🙄", "😬", "😮‍💨",
@@ -79,6 +81,17 @@ const SMILEYS = [
   "😞", "😓", "😩", "😫", "🥱", "😤", "😡", "😠", "🤬", "😈", "👿", "💀", "☠️", "💩", "🤡", "👹",
   "👺", "👻", "👽", "👾", "🤖",
 ];
+// Teams-Kürzel: Teams wandelt sie beim Tippen in seine eigenen Emojis um (Bild auf der Taste: ähnliches Emoji)
+const SHORTCODES = [
+  ["(dream)", "💭"], ["(headbang)", "🤘"], ["(call)", "📞"], ["(highfive)", "✋"], ["(rock)", "🤘"], ["(ttm)", "🗣️"],
+  ["(whew)", "😅"], ["(facepalm)", "🤦"], ["(yn)", "🤞"], ["(beermugs)", "🍻"], ["(beer)", "🍺"], ["(cheers)", "🥂"],
+  ["(fistbump)", "👊"], ["(cake)", "🎂"], ["(champagne)", "🍾"], ["(questionmark)", "❓"], ["(dollar)", "💲"],
+];
+const codeBox = document.createElement("div"); codeBox.className = "emojis";
+const codeHelp = Object.assign(document.createElement("div"), { className: "help", textContent: "Teams-Kürzel – Teams zeigt dafür sein eigenes, animiertes Emoji:" });
+$("picker").before(codeHelp, codeBox);
+for (const [code, e] of SHORTCODES)
+  codeBox.append(Object.assign(document.createElement("button"), { textContent: e, title: code, type: "button", onclick: () => { $("emoji").value = code; settings.emoji = code; save(); } }));
 for (const e of SMILEYS)
   $("picker").append(Object.assign(document.createElement("button"), { textContent: e, title: e, type: "button", onclick: () => { $("emoji").value = e; settings.emoji = e; save(); } }));
 $("reaction").onchange = e => { settings.reaction = e.target.value; save(); };
